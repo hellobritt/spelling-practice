@@ -1,0 +1,16 @@
+// Shared word lists. Every device that opens the app loads these.
+// Edit this file on GitHub (pencil icon), then commit. Devices pick up changes next time they open the app online.
+//
+// How to write it:
+//   # List name        starts a new list
+//   word - sentence    one word per line; the sentence after the dash is read aloud (optional)
+//   // anything        is a note and is ignored
+// This file is public, so put only spelling words here, never names or scores.
+
+# Short a: -at and -an words
+cat - The cat sat on the mat.
+hat - I wear a hat in the sun.
+bat - A bat flies at night.
+man - The man waved hello.
+fan - Turn on the fan.
+pan - Dad cooks eggs in a pan.
