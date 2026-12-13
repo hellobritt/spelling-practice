@@ -9,3 +9,5 @@ When you change `index.html`, bump `VERSION` in `sw.js` so installed copies upda
 ## Shared word lists
 
 `word-lists.txt` holds word lists that load on every device. Start a list with `# List name`, then one word per line, optionally followed by ` - ` and a sentence to read aloud. Lines starting with `//` are notes. The file is public, so keep names and scores out of it.
+
+To add a list from inside the app, use **Share** on a list in the Grown-ups tab. With a fine-grained token (this repository only, Contents: Read and write) connected under "Share lists to GitHub", the app writes to `word-lists.txt` directly. Without one, it shows the text to paste. The token stays in that device's browser and is never included in backup codes.

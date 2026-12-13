@@ -421,7 +421,40 @@ const sayWord=x=>speak([x.w]);
 const saySentence=x=>speak(x.s?[x.s]:[x.w]);
 const sayAll=x=>speak(x.s?[x.w,x.s,x.w]:[x.w,x.w]);
 
-let tab='practice',sess=null,editing=null,confirmDel=null,copying=null,backup='';
+let tab='practice',sess=null,editing=null,confirmDel=null,copying=null,sharing=null,shareText='',busy=false,backup='';
+/* GitHub connection: the key is kept only on this device and never goes into backup codes */
+const GHKEY='spelling-practice.github';
+function ghLoad(){try{return JSON.parse(localStorage.getItem(GHKEY)||'{}')||{}}catch(e){return{}}}
+function ghSave(o){try{localStorage.setItem(GHKEY,JSON.stringify(o));return true}catch(e){return false}}
+function ghRepo(){const g=ghLoad();if(g.repo)return g.repo;const h=location.hostname.match(/^([\w-]+)\.github\.io$/i);if(h){const seg=location.pathname.split('/').filter(Boolean)[0];return h[1]+'/'+(seg||h[1]+'.github.io')}return ''}
+const b64d=c=>decodeURIComponent(escape(atob(c.replace(/\s/g,''))));
+const b64e=t=>btoa(unescape(encodeURIComponent(t)));
+const cleanName=n=>n.replace(/^#+/,'').trim();
+function listBlock(l){return ['# '+cleanName(l.name),...l.words.map(x=>x.s?x.w+' - '+x.s:x.w)]}
+function mergeList(txt,l){
+  const lines=txt.replace(/\s+$/,'').split('\n'),name=cleanName(l.name).toLowerCase(),block=listBlock(l);
+  const isHead=x=>x.trim().startsWith('#');
+  const i=lines.findIndex(x=>isHead(x)&&cleanName(x.trim()).toLowerCase()===name);
+  if(i<0)return{text:(txt.trim()?lines.concat('',block):block).join('\n')+'\n',updated:false};
+  let j=i+1;while(j<lines.length&&!isHead(lines[j]))j++;
+  lines.splice(i,j-i,...block,...(j<lines.length?['']:[]));
+  return{text:lines.join('\n')+'\n',updated:true};
+}
+async function shareToGitHub(l){
+  const g=ghLoad(),repo=ghRepo(),api='https://api.github.com/repos/'+repo+'/contents/word-lists.txt';
+  const h={Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json'};
+  for(let attempt=0;attempt<2;attempt++){
+    let r=await fetch(api,{headers:h,cache:'no-store'}),txt='',sha;
+    if(r.ok){const j=await r.json();txt=b64d(j.content);sha=j.sha}
+    else if(r.status!==404)throw r.status;
+    const m=mergeList(txt,l),body={message:(m.updated?'Update':'Add')+' shared word list: '+cleanName(l.name),content:b64e(m.text)};
+    if(sha)body.sha=sha;
+    r=await fetch(api,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){SHARED=parseShared(m.text);return m.updated}
+    if((r.status===409||r.status===422)&&attempt===0)continue;
+    throw r.status;
+  }
+}
 
 function startSession(list,onlyWords){
   const st=kid().settings;
@@ -566,7 +599,8 @@ function viewGrown(){
       <textarea id="lwords" placeholder="ship - The ship sailed across the sea.">${esc(ed.words.map(x=>x.s?x.w+' - '+x.s:x.w).join('\n'))}</textarea>
       <p class="note">Add a sentence after a dash to have it read aloud: <b>ship - The ship sailed away.</b> A word without a sentence is just said twice.</p>
       <div class="row" style="justify-content:flex-start"><button class="btn sm" id="saveList">Save list</button><button class="btn sm ghost" id="cancelList">Cancel</button></div>`
-     :`<ul class="lists">${k.lists.map(l=>`<li><span><b>${esc(l.name)}</b><br><span class="note">${l.words.length} words</span></span><span class="row" style="margin:0">${confirmDel===l.id?`<span class="confirm">Delete this list?<button class="btn sm warn" data-dellist="${l.id}">Delete</button><button class="btn sm ghost" data-nodel>Keep</button></span>`:copying===l.id?`<span class="confirm" style="color:var(--ink)">Copy to <select id="copyTo" style="width:auto;min-height:40px">${S.kids.length>2?'<option value="all">All other students</option>':''}${S.kids.filter(c=>c.id!==k.id).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button class="btn sm" data-docopy="${l.id}">Copy</button><button class="btn sm ghost" data-nodel>Cancel</button></span>`:`<button class="btn sm ghost" data-edit="${l.id}">Edit</button>${S.kids.length>1?`<button class="btn sm ghost" data-askcopy="${l.id}">Copy to…</button>`:''}<button class="btn sm ghost" data-askdel="${l.id}">Delete</button>`}</span></li>`).join('')||'<li class="note">No lists yet.</li>'}</ul>
+     :`<ul class="lists">${k.lists.map(l=>`<li><span><b>${esc(l.name)}</b><br><span class="note">${l.words.length} words</span></span><span class="row" style="margin:0">${confirmDel===l.id?`<span class="confirm">Delete this list?<button class="btn sm warn" data-dellist="${l.id}">Delete</button><button class="btn sm ghost" data-nodel>Keep</button></span>`:copying===l.id?`<span class="confirm" style="color:var(--ink)">Copy to <select id="copyTo" style="width:auto;min-height:40px">${S.kids.length>2?'<option value="all">All other students</option>':''}${S.kids.filter(c=>c.id!==k.id).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button class="btn sm" data-docopy="${l.id}">Copy</button><button class="btn sm ghost" data-nodel>Cancel</button></span>`:sharing===l.id?`<span class="confirm" style="color:var(--ink)">${ghLoad().token?'Add this list to the shared lists on GitHub? Anyone with the link can see it.':'Not connected to GitHub on this device. Copy the list and paste it into word-lists.txt yourself?'}<button class="btn sm" data-doshare="${l.id}"${busy?' disabled':''}>${busy?'Adding…':ghLoad().token?'Add':'Show the text'}</button><button class="btn sm ghost" data-nodel>Cancel</button></span>`:`<button class="btn sm ghost" data-edit="${l.id}">Edit</button><button class="btn sm ghost" data-askshare="${l.id}">Share</button>${S.kids.length>1?`<button class="btn sm ghost" data-askcopy="${l.id}">Copy to…</button>`:''}<button class="btn sm ghost" data-askdel="${l.id}">Delete</button>`}</span></li>`).join('')||'<li class="note">No lists yet.</li>'}</ul>
+      ${shareText?`<div style="margin-top:12px"><label class="f" for="shareTxt">Paste this at the end of word-lists.txt</label><textarea id="shareTxt" readonly style="min-height:120px">${esc(shareText)}</textarea><div class="row" style="justify-content:flex-start"><button class="btn sm ghost" id="copyShare">Copy text</button>${ghRepo()?`<a class="btn sm ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://github.com/${esc(ghRepo())}/edit/main/word-lists.txt" target="_blank" rel="noopener">Open word-lists.txt on GitHub</a>`:''}<button class="btn sm ghost" id="closeShare">Done</button></div></div>`:''}
       <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="newList">Add a word list</button></div>
       <p class="note">${SHARED.length?'<b>'+SHARED.length+' shared '+(SHARED.length>1?'lists':'list')+'</b> loaded from word-lists.txt on GitHub, available to every student on every device. ':''}Five Dolch sight word lists (Pre-K through Grade 3) are always available, with a sentence for every word.</p>`}
     </div>
@@ -586,6 +620,12 @@ function viewGrown(){
      <label class="f" for="s-rate">Speaking speed</label><select id="s-rate" data-set="rate">${[[.65,'Slow'],[.85,'Easy'],[1,'Normal']].map(([v,l])=>opt(v,st.rate,l)).join('')}</select>
      ${voices.length?`<label class="f" for="s-voice">Voice</label><select id="s-voice" data-set="voice">${opt('',st.voice,'Device default')}${voices.map(v=>opt(esc(v.name),st.voice,esc(v.name+' ('+v.lang+')'))).join('')}</select>`:''}
      <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn sm ghost" id="testVoice">${SPK.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px;margin-right:6px"')}Test the voice</button></div>
+    </div>
+    <div class="panel"><h3>Share lists to GitHub</h3>${(()=>{const g=ghLoad();return g.token?`<p class="note" style="margin-top:0">Connected to <b>${esc(ghRepo()||'(no repository set)')}</b> on this device. “Share” on a list adds it to word-lists.txt, or updates a shared list with the same name.</p><div class="row" style="justify-content:flex-start">${confirmDel==='gh'?`<span class="confirm">Remove the GitHub key from this device?<button class="btn sm warn" id="ghRemove">Remove</button><button class="btn sm ghost" data-nodel>Keep</button></span>`:'<button class="btn sm ghost" data-askdel="gh">Disconnect</button>'}</div>`:`<p class="note" style="margin-top:0">Optional. Connect once per device so “Share” can add lists to word-lists.txt for you. Make a fine-grained GitHub token with access to only this repository and <b>Contents: Read and write</b>, then paste it here. It stays on this device.</p>
+     <p class="note"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token on GitHub</a></p>
+     <label class="f" for="ghRepo">Repository</label><input type="text" id="ghRepo" value="${esc(ghRepo())}" placeholder="owner/spelling-practice" autocapitalize="none" autocorrect="off" spellcheck="false">
+     <label class="f" for="ghTok">Token</label><input type="password" id="ghTok" placeholder="github_pat_…" autocomplete="off" style="font:16px Andika,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-height:44px">
+     <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="ghConnect">Connect</button></div>`})()}
     </div>
     <div class="panel"><h3>Backup and moving devices</h3>
      <p class="note" style="margin-top:0">Everything is saved on this device only.${saveOk?'':' <b style="color:var(--bad)">Saving is blocked in this browser, so changes will be lost when you close it.</b>'} To move lists and progress to another device, make a backup code here and paste it there.</p>
@@ -611,7 +651,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset,k=kid();
-  if(d.tab){tab=d.tab;editing=null;confirmDel=null;copying=null;render();if(tab==='practice'&&sess&&sess.phase!=='done')focusIn();return}
+  if(d.tab){tab=d.tab;editing=null;confirmDel=null;copying=null;sharing=null;shareText='';render();if(tab==='practice'&&sess&&sess.phase!=='done')focusIn();return}
   if(d.kid){if(sess&&sess.phase!=='done'&&d.kid!==S.active)sess=null;S.active=d.kid;save();render();return}
   if(d.mode){k.settings.mode=d.mode;save();render();return}
   if(b.id==='go'){const v=document.querySelector('input[name=list]:checked')?.value;const l=allLists(k).find(x=>x.id===v);if(l){S.picked[k.id]=l.id;save();startSession(l)}return}
@@ -633,7 +673,31 @@ document.addEventListener('click',e=>{
     editing=null;save();render();toast('List saved.');return;
   }
   if(d.askdel){confirmDel=d.askdel;render();return}
-  if('nodel' in d){confirmDel=null;copying=null;render();return}
+  if('nodel' in d){confirmDel=null;copying=null;sharing=null;render();return}
+  if(d.askshare){sharing=d.askshare;copying=null;confirmDel=null;shareText='';render();return}
+  if(d.doshare){
+    const l=k.lists.find(x=>x.id===d.doshare);if(!l||busy)return;
+    if(!ghLoad().token){shareText=listBlock(l).join('\n');sharing=null;render();$('#shareTxt')?.scrollIntoView({block:'center'});return}
+    busy=true;render();
+    shareToGitHub(l).then(up=>{busy=false;sharing=null;render();toast((up?'Updated':'Added')+' “'+cleanName(l.name)+'” in the shared lists. Other devices get it in a minute or two.')})
+    .catch(st=>{busy=false;render();toast(st===401?'GitHub didn’t accept the key. It may have expired.':st===403||st===404?'This key can’t edit '+ghRepo()+'. Check it has Contents: Read and write.':'Couldn’t reach GitHub. Check the internet connection.')});
+    return;
+  }
+  if(b.id==='copyShare'){navigator.clipboard?.writeText(shareText).then(()=>toast('Copied.'),()=>toast('Select the text and copy it.'));return}
+  if(b.id==='closeShare'){shareText='';render();return}
+  if(b.id==='ghConnect'){
+    const repo=$('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),token=$('#ghTok').value.trim();
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Enter the repository as owner/name.');return}
+    if(!token){toast('Paste the token first.');return}
+    b.disabled=true;
+    fetch('https://api.github.com/repos/'+repo,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+      if(!j.permissions||!j.permissions.push)return Promise.reject(403);
+      if(!ghSave({repo,token})){toast('This browser won’t save the key.');render();return}
+      render();toast('Connected to '+repo+'.');
+    }).catch(st=>{b.disabled=false;toast(st===401?'GitHub didn’t accept that token.':st===403?'That token can’t edit '+repo+'.':st===404?'Can’t find '+repo+' with that token.':'Couldn’t reach GitHub.')});
+    return;
+  }
+  if(b.id==='ghRemove'){try{localStorage.removeItem(GHKEY)}catch(e){}confirmDel=null;render();toast('Disconnected.');return}
   if(d.askcopy){copying=d.askcopy;confirmDel=null;render();return}
   if(d.docopy){
     const l=k.lists.find(x=>x.id===d.docopy),to=$('#copyTo')?.value;if(!l||!to)return;
