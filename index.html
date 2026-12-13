@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spelling practice</title>
+<meta name="description" content="Spelling practice for kids: hear a word and a sentence, then type the spelling.">
+<meta name="theme-color" content="#2443c4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spelling">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for kids 5–10 and their grown-ups
+   IDEA wooden letter tiles on a classroom board, like a spelling bee drill
+   PICTURE the live word card: speaker tiles, the child's letters as big tiles, right/wrong marked on them
+   COLOUR white ground, cobalt board, honey tiles, green for right, coral for wrong
+   TYPE Fredoka (display, tiles) + Andika (text, made for early readers)
+   LAYOUT board band with title, kid switcher and tabs; the practice card fills the board; phone stacks the same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1430);--ink:light-dark(#14183a,#eef1ff);--muted:light-dark(#4a5280,#b7bfe8);--board:light-dark(#2443c4,#1b2b80);--board2:light-dark(#1a339f,#142062);--soft:light-dark(#eef1fb,#18214a);--line:light-dark(#d3d9f0,#2d3872);--ok:light-dark(#157f45,#52d18c);--bad:light-dark(#cf3d24,#ff7c60);--tile:#ffe7a1;--edge:#d6a335;--tink:#3b2a04}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Andika,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+.board{background:linear-gradient(var(--board),var(--board2));color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:700}
+h2{font-size:26px;font-weight:600;margin-bottom:12px}
+h3{font-size:19px;font-weight:600;margin-bottom:8px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.kids{display:flex;flex-wrap:wrap;gap:8px}
+.kid{font:600 17px Fredoka,sans-serif;border:2px solid #ffffff66;background:transparent;color:#fff;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
+.kid[aria-pressed=true]{background:#fff;color:var(--board2);border-color:#fff}
+nav{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+nav button{font:600 17px Fredoka,sans-serif;background:#ffffff1f;color:#fff;border:0;border-radius:12px 12px 0 0;padding:10px 18px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.navband{padding-bottom:0}
+button{font-family:inherit}
+.btn{font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--board);color:#fff;box-shadow:0 3px 0 var(--board2)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--board2)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn.warn{background:var(--bad);box-shadow:0 3px 0 #8a2414}
+.btn.sm{font-size:15px;padding:8px 14px;min-height:40px}
+.btn:focus-visible,.kid:focus-visible,nav button:focus-visible,.say:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.stage{background:linear-gradient(var(--board2),light-dark(#15297f,#0f1a52));color:#fff;padding-bottom:40px}
+.card{max-width:780px;margin:0 auto;text-align:center}
+.count{font:600 17px Fredoka,sans-serif;opacity:.85;margin-bottom:6px}
+.pbar{height:10px;border-radius:9px;background:#ffffff26;overflow:hidden;margin:0 auto 22px;max-width:420px}
+.pbar i{display:block;height:100%;background:#ffd23f;border-radius:9px;transition:width .3s}
+.says{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.say{display:flex;align-items:center;gap:10px;font:600 19px Fredoka,sans-serif;background:var(--tile);color:var(--tink);border:0;border-radius:16px;padding:14px 22px;min-height:60px;cursor:pointer;box-shadow:inset 0 -6px 0 var(--edge),0 4px 0 #0004}
+.say:active{transform:translateY(3px);box-shadow:inset 0 -3px 0 var(--edge),0 1px 0 #0004}
+.say svg{width:28px;height:28px;flex:none}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:clamp(52px,12vw,76px);margin-bottom:16px}
+.tile{flex:none;display:grid;place-items:center;width:clamp(42px,10.5vw,68px);aspect-ratio:1;background:var(--tile);color:var(--tink);border-radius:11px;box-shadow:inset 0 -6px 0 var(--edge),0 4px 0 #0005;font:600 clamp(26px,6.5vw,42px) Fredoka,sans-serif;padding-bottom:4px;animation:pop .18s ease-out}
+.tile.ok{background:#c7f1d4;box-shadow:inset 0 -6px 0 #4fae73,0 4px 0 #0005}
+.tile.no{background:#ffd3c8;box-shadow:inset 0 -6px 0 #e0705a,0 4px 0 #0005}
+.tile.ghost{background:#ffffff1a;box-shadow:inset 0 0 0 2px #ffffff40;color:#ffffff99;animation:none}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.tile{animation:none}.pbar i{transition:none}}
+.answer{display:flex;gap:10px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.answer input{flex:1 1 240px;font:600 28px Fredoka,sans-serif;letter-spacing:.06em;text-align:center;padding:10px 14px;border-radius:14px;border:3px solid #ffffff;background:#fff;color:#14183a;min-height:60px}
+.answer input:focus{outline:4px solid #ffd23f}
+.msg{font:600 22px Fredoka,sans-serif;min-height:34px;margin:18px 0 6px}
+.msg.ok{color:#8ff0b4}.msg.no{color:#ffb7a6}
+.hint{color:#ffffffcc;font-size:17px;min-height:26px}
+.sent{color:#fff;background:#ffffff1a;border-radius:12px;padding:10px 14px;margin:10px auto 0;max-width:560px}
+.linkbtn{background:none;border:0;color:#cfd9ff;text-decoration:underline;font-size:16px;cursor:pointer;padding:6px;min-height:36px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:14px 0 20px;text-align:left}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border:2px solid #ffffff30;border-radius:14px;padding:12px 14px;cursor:pointer;color:#fff}
+.opt:has(input:checked){background:#fff;color:#14183a;border-color:#ffd23f}
+.opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--board)}
+.opt b{font-family:Fredoka,sans-serif;font-weight:600;display:block;line-height:1.2}
+.opt small{opacity:.8;font-size:14px}
+.sect{font:600 17px Fredoka,sans-serif;text-align:left;margin-top:8px;opacity:.9}
+.modeline{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;margin-bottom:18px;font-size:16px}
+.seg{display:inline-flex;background:#ffffff1f;border-radius:12px;padding:4px}
+.seg button{border:0;background:none;color:#fff;font:600 16px Fredoka,sans-serif;padding:8px 16px;border-radius:9px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--board2)}
+.score{font:700 clamp(56px,12vw,92px)/1 Fredoka,sans-serif;margin:8px 0}
+.res{list-style:none;padding:0;margin:18px auto;max-width:520px;text-align:left;display:grid;gap:6px}
+.res li{display:flex;align-items:center;gap:12px;background:#ffffff14;border-radius:12px;padding:8px 14px}
+.res .w{font:600 20px Fredoka,sans-serif;flex:1}
+.res .t{font-size:15px;opacity:.85}
+.mark{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none}
+.mark.ok{background:#3fc27a}.mark.no{background:#ff7c60}
+.mark svg{width:16px;height:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+main .band{padding-top:28px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+label.f{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+:where(input[type=text]),select,textarea{font:16px Andika,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-height:44px}
+textarea{min-height:170px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.chk{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:16px}
+.chk input{width:20px;height:20px;accent-color:var(--board)}
+.note{color:var(--muted);font-size:15px;margin:6px 0}
+.lists{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.lists li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lists b{font-family:Fredoka,sans-serif;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:700 clamp(30px,5vw,40px)/1.1 Fredoka,sans-serif;color:var(--board)}
+.hist{display:grid;gap:8px}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.hrow .bar{height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.hrow .bar i{display:block;height:100%;background:var(--ok);border-radius:8px}
+.hrow time{white-space:nowrap;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 17px Fredoka,sans-serif;background:var(--tile);color:var(--tink);border-radius:10px;padding:6px 12px;box-shadow:inset 0 -4px 0 var(--edge)}
+.chip small{font-family:Andika,sans-serif;font-weight:400;opacity:.75;margin-left:6px;font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:26px 10px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700;color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
+@media(max-width:600px){nav button{padding:9px 13px;font-size:16px}.say{padding:12px 16px;font-size:17px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const DOLCH=[
+{id:'d-pp',name:'Sight words: Pre-primer',level:'Pre-K',src:`a|I have a red ball.
+and|Mom and Dad came home.
+away|The bird flew away.
+big|That is a big truck.
+blue|The sky is blue.
+can|I can hop on one foot.
+come|Please come to my party.
+down|The ball rolled down the hill.
+find|Help me find my shoe.
+for|This gift is for you.
+funny|The clown is funny.
+go|We go to school in the morning.
+help|Can you help me carry this?
+here|Put the box here.
+I|I like to read books.
+in|The cat is in the box.
+is|The dog is sleeping.
+it|Pick it up, please.
+jump|Frogs can jump high.
+little|The little mouse ran fast.
+look|Look at the rainbow.
+make|Let's make a sandcastle.
+me|Throw the ball to me.
+my|This is my backpack.
+not|I am not tired.
+one|I have one brother.
+play|We play tag at recess.
+red|An apple can be red.
+run|I can run very fast.
+said|She said hello.
+see|I see a big tree.
+the|The sun is hot.
+three|I have three pets.
+to|We walk to the park.
+two|A bike has two wheels.
+up|The balloon went up.
+we|We like pizza.
+where|Where is my hat?
+yellow|A banana is yellow.
+you|I like you.`},
+{id:'d-p',name:'Sight words: Primer',level:'Kindergarten',src:`all|We all went outside.
+am|I am six years old.
+are|You are my friend.
+at|Meet me at the door.
+ate|I ate my lunch.
+be|I want to be a vet.
+black|The cat is black.
+brown|The bear is brown.
+but|I like milk but not juice.
+came|My aunt came to visit.
+did|I did my homework.
+do|What do you want to play?
+eat|We eat dinner at six.
+four|A dog has four legs.
+get|Can you get my coat?
+good|That was a good book.
+have|I have a new kite.
+he|He rides the bus.
+into|The frog jumped into the pond.
+like|I like to swim.
+must|We must wash our hands.
+new|I got new shoes.
+no|No, thank you.
+now|It is time to go now.
+on|The cup is on the table.
+our|This is our house.
+out|Let's go out to play.
+please|Please pass the salt.
+pretty|That is a pretty flower.
+ran|The dog ran after the ball.
+ride|I ride my bike to school.
+saw|I saw a deer in the woods.
+say|What did you say?
+she|She is my sister.
+so|I am so happy.
+soon|We will eat soon.
+that|I want that one.
+there|Put your bag over there.
+they|They are playing ball.
+this|This is my favorite toy.
+too|I want to come too.
+under|The cat hid under the bed.
+want|I want a snack.
+was|It was a sunny day.
+well|She sings very well.
+went|We went to the zoo.
+what|What is your name?
+white|Snow is white.
+who|Who is at the door?
+will|I will help you.
+with|Come with me.
+yes|Yes, I can come.`},
+{id:'d-1',name:'Sight words: First grade',level:'Grade 1',src:`after|We play after school.
+again|Read it again, please.
+an|I ate an orange.
+any|Do you have any glue?
+as|He is as tall as me.
+ask|Ask your teacher for help.
+by|Sit by me.
+could|I could see the moon.
+every|I brush my teeth every day.
+fly|Birds can fly.
+from|This card is from Grandma.
+give|Give the dog a bone.
+going|We are going to the beach.
+had|I had a good day.
+has|She has a red bike.
+her|That is her coat.
+him|I gave him a pencil.
+his|That is his dog.
+how|How old are you?
+just|I just woke up.
+know|I know the answer.
+let|Let me try.
+live|I live in a blue house.
+may|May I have a turn?
+of|I ate a bowl of soup.
+old|That tree is very old.
+once|Once upon a time there was a king.
+open|Please open the window.
+over|The cow jumped over the moon.
+put|Put your toys away.
+round|A ball is round.
+some|May I have some water?
+stop|Stop at the red light.
+take|Take your umbrella.
+thank|Thank you for the gift.
+them|I gave them some cookies.
+then|First we eat, then we play.
+think|I think it will rain.
+walk|We walk the dog every night.
+were|We were at the park.
+when|When is your birthday?`},
+{id:'d-2',name:'Sight words: Second grade',level:'Grade 2',src:`always|I always wear my seat belt.
+around|We walked around the lake.
+because|I stayed in because it rained.
+been|I have been to the zoo.
+before|Wash your hands before you eat.
+best|You are my best friend.
+both|Both of us like apples.
+buy|Let's buy some bread.
+call|I will call you later.
+cold|Ice is cold.
+does|Does your dog bark?
+don't|I don't like spiders.
+fast|The car is fast.
+first|I was first in line.
+five|I have five fingers on each hand.
+found|I found my lost sock.
+gave|She gave me a hug.
+goes|He goes to bed at eight.
+green|Grass is green.
+its|The bird flapped its wings.
+made|I made a card for Mom.
+many|There are many stars in the sky.
+off|Turn off the light.
+or|Do you want milk or juice?
+pull|Pull the wagon up the hill.
+read|I like to read at night.
+right|Raise your right hand.
+sing|Let's sing a song.
+sit|Please sit down.
+sleep|I sleep in a bunk bed.
+tell|Tell me a story.
+their|The kids put on their coats.
+these|These cookies are yummy.
+those|Look at those clouds.
+upon|Once upon a time, a dragon lived in a cave.
+us|Come play with us.
+use|Use a pencil for the test.
+very|It is very hot today.
+wash|Wash the dishes, please.
+which|Which shirt do you like?
+why|Why is the sky blue?
+wish|I wish I could fly.
+work|My dad goes to work early.
+would|Would you like some cake?
+write|I can write my name.
+your|Is this your hat?`},
+{id:'d-3',name:'Sight words: Third grade',level:'Grade 3',src:`about|Tell me about your trip.
+better|I feel better today.
+bring|Bring your lunch to school.
+carry|Can you carry this bag?
+clean|Clean your room, please.
+cut|Cut the paper in half.
+done|I am done with my work.
+draw|I like to draw horses.
+drink|Drink a glass of water.
+eight|A spider has eight legs.
+fall|Leaves fall from the trees.
+far|The store is not far.
+full|My cup is full.
+got|I got a letter today.
+grow|Plants grow in the sun.
+hold|Hold my hand.
+hot|The soup is hot.
+hurt|I hurt my knee.
+if|Wear a coat if it is cold.
+keep|Keep your shoes on.
+kind|Be kind to others.
+laugh|Jokes make me laugh.
+light|Turn on the light.
+long|A giraffe has a long neck.
+much|How much is this toy?
+myself|I made lunch by myself.
+never|I never eat worms.
+only|I have only one pencil.
+own|I have my own room.
+pick|Pick a card.
+seven|There are seven days in a week.
+shall|Shall we go outside?
+show|Show me your picture.
+six|A bug has six legs.
+small|An ant is small.
+start|The race will start soon.
+ten|I can count to ten.
+today|Today is a sunny day.
+together|We built a fort together.
+try|Try your best.
+warm|My blanket is warm.`}
+].map(l=>({id:l.id,name:l.name,level:l.level,builtin:true,words:l.src.split('\n').map(x=>{const[w,s]=x.split('|');return{w,s}})}));
+
+const KEY='spelling-practice.v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const defSettings=()=>({mode:'practice',tries:2,hint:true,retype:true,repeat:true,count:10,shuffle:true,rate:.85,voice:'',showLen:false});
+const newKid=(name,grade)=>({id:uid(),name,grade,settings:defSettings(),lists:[],stats:{},history:[]});
+function seed(){
+  const h=newKid('Heath','Grade 1'),z=newKid('Hazel','Kindergarten');
+  const sample={id:uid(),name:'Sample list: -at and -an words',words:parseList(`cat - The cat sat on the mat.
+hat - I wear a hat in the sun.
+bat - A bat flies at night.
+man - The man waved hello.
+fan - Turn on the fan.
+pan - Dad cooks eggs in a pan.`)};
+  h.lists.push(sample);z.lists.push({...sample,id:uid()});
+  return{kids:[h,z],active:h.id,picked:{}};
+}
+function parseList(txt){
+  return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^(.+?)\s*(?:\||\s-\s|\t|:\s)\s*(.+)$/);
+    return m?{w:m[1].trim(),s:m[2].trim()}:{w:l,s:''};
+  });
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.kids||!S.kids.length)S=seed();
+let saveOk=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const kid=()=>S.kids.find(k=>k.id===S.active)||S.kids[0];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const norm=s=>s.trim().replace(/[\u2018\u2019`]/g,"'").toLowerCase();
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const CHK='<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const XX='<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+
+function tricky(k){
+  return Object.entries(k.stats).filter(([w,s])=>s.a>0&&(s.c/s.a<.75||s.last===0)).sort((a,b)=>a[1].c/a[1].a-b[1].c/b[1].a).map(([w])=>w);
+}
+function findSentence(w){
+  for(const l of [...DOLCH,...kid().lists])for(const x of l.words)if(x.w===w&&x.s)return x.s;
+  return '';
+}
+function allLists(k){
+  const t=tricky(k);
+  const out=[];
+  if(t.length)out.push({id:'tricky',name:'My tricky words',level:t.length+' words to work on',words:t.map(w=>({w,s:findSentence(w)}))});
+  return out.concat(k.lists.map(l=>({...l,level:l.words.length+' words'})),DOLCH);
+}
+
+/* speech */
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){voices=[]}}
+const canSpeak='speechSynthesis' in window;
+const NOSPK='<div class="sent" style="margin:0 auto 18px;background:#ffd23f;color:#3b2a04;text-align:left"><b>Read-aloud isn’t available here.</b> This viewer doesn’t support speech. Open this page in Chrome or Safari to hear the words. Until then, a grown-up can read the word and sentence out loud.</div>';
+if(canSpeak){loadVoices();try{speechSynthesis.onvoiceschanged=()=>{loadVoices();if(tab==='grown')render()}}catch(e){}}
+function speak(parts){
+  if(!canSpeak)return;
+  try{
+    speechSynthesis.cancel();
+    const st=kid().settings,v=voices.find(v=>v.name===st.voice);
+    parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.rate=st.rate;u.lang=v?v.lang:'en-US';if(v)u.voice=v;speechSynthesis.speak(u)});
+  }catch(e){toast('Couldn’t play sound here.')}
+}
+const sayWord=x=>speak([x.w]);
+const saySentence=x=>speak(x.s?[x.s]:[x.w]);
+const sayAll=x=>speak(x.s?[x.w,x.s,x.w]:[x.w,x.w]);
+
+let tab='practice',sess=null,editing=null,confirmDel=null,backup='';
+
+function startSession(list,onlyWords){
+  const st=kid().settings;
+  let words=(onlyWords||list.words).filter(x=>x.w);
+  if(st.shuffle)words=words.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  if(!onlyWords&&st.count>0)words=words.slice(0,st.count);
+  if(!words.length){toast('That list has no words yet.');return}
+  sess={list:list.name,mode:st.mode,queue:words,total:words.length,i:0,tries:0,phase:'answer',results:{},requeued:{},typed:'',msg:'',msgc:'',hint:'',reveal:'',showSent:false};
+  render();
+  setTimeout(()=>{sayAll(cur());focusIn()},250);
+}
+const cur=()=>sess.queue[sess.i];
+function focusIn(){const i=$('#ans');if(i)i.focus()}
+function record(w,ok){
+  const k=kid(),s=k.stats[w]||(k.stats[w]={a:0,c:0,last:0});
+  s.a++;if(ok)s.c++;s.last=ok?1:0;save();
+}
+function check(){
+  const x=cur(),inp=$('#ans'),typed=inp?inp.value:'';
+  if(!typed.trim()){focusIn();return}
+  const ok=norm(typed)===norm(x.w);
+  sess.typed=typed;
+  if(sess.phase==='retype'){
+    if(ok){next();return}
+    sess.msg='Copy it letter by letter.';sess.msgc='no';sess.typed='';render();focusIn();return;
+  }
+  if(sess.mode==='test'){
+    if(!(x.w in sess.results)){sess.results[x.w]={ok,typed};record(x.w,ok)}
+    next();return;
+  }
+  if(ok){
+    if(!(x.w in sess.results)){sess.results[x.w]={ok:sess.tries===0,typed,tries:sess.tries+1};record(x.w,sess.tries===0)}
+    sess.phase='right';sess.msg=['Yes! Nice spelling.','You got it!','Great job!','That’s right!'][Math.floor(Math.random()*4)];sess.msgc='ok';sess.hint='';
+    render();$('#nextBtn')?.focus();return;
+  }
+  sess.tries++;
+  const st=kid().settings;
+  if(sess.tries<st.tries){
+    sess.msg='Not quite. Try again.';sess.msgc='no';
+    const h=[];if(st.hint)h.push('It starts with “'+x.w[0]+'”.');if(st.hint&&sess.tries>=2)h.push('It has '+x.w.length+' letters.');
+    sess.hint=h.join(' ');sess.typed='';render();sayWord(x);focusIn();return;
+  }
+  if(!(x.w in sess.results)){sess.results[x.w]={ok:false,typed,tries:sess.tries};record(x.w,false)}
+  if(st.repeat&&!sess.requeued[x.w]){sess.requeued[x.w]=1;sess.queue.push(x)}
+  sess.reveal=typed;sess.msg='Here’s how to spell it:';sess.msgc='no';sess.hint='';
+  sess.phase=st.retype?'retype':'shown';sess.typed='';
+  render();sayWord(x);if(st.retype)focusIn();else $('#nextBtn')?.focus();
+}
+function next(){
+  sess.i++;sess.tries=0;sess.phase='answer';sess.typed='';sess.msg='';sess.hint='';sess.reveal='';sess.showSent=false;sess.peek=false;
+  if(sess.i>=sess.queue.length){finish();return}
+  render();setTimeout(()=>{sayAll(cur());focusIn()},150);
+}
+function finish(){
+  const r=Object.values(sess.results),right=r.filter(x=>x.ok).length;
+  kid().history.unshift({d:today(),list:sess.list,mode:sess.mode,right,total:r.length});
+  kid().history=kid().history.slice(0,60);save();
+  sess.phase='done';render();
+}
+
+function tilesFor(typed,target,mark){
+  const t=[...typed];
+  if(!t.length)return '<span class="tile ghost">?</span>';
+  return t.map((c,i)=>{let cl='';if(mark)cl=target&&(target[i]||'').toLowerCase()===c.toLowerCase()?' ok':' no';return `<span class="tile${cl}">${esc(c)}</span>`}).join('');
+}
+
+function viewPractice(){
+  const k=kid(),st=k.settings;
+  if(!sess){
+    const lists=allLists(k),pick=S.picked[k.id]&&lists.find(l=>l.id===S.picked[k.id])?S.picked[k.id]:lists[0].id;
+    const group=(arr,title)=>arr.length?`<div class="sect">${title}</div><div class="picker">${arr.map(l=>`<label class="opt"><input type="radio" name="list" value="${esc(l.id)}"${l.id===pick?' checked':''}><span><b>${esc(l.name)}</b><small>${esc(l.level)}</small></span></label>`).join('')}</div>`:'';
+    return `<section class="band stage"><div class="card">
+      <div class="tiles" aria-hidden="true">${[...'SPELL'].map(c=>`<span class="tile">${c}</span>`).join('')}</div>
+      <h2 style="color:#fff">Ready, ${esc(k.name)}?</h2>
+      <p style="margin:0 0 14px;opacity:.9">You’ll hear a word, then hear it in a sentence. Type how it’s spelled.</p>
+      <div class="modeline"><span class="seg" role="group" aria-label="Mode"><button data-mode="practice" aria-pressed="${st.mode==='practice'}">Practice</button><button data-mode="test" aria-pressed="${st.mode==='test'}">Test</button></span>
+      <span>${st.mode==='practice'?st.tries+(st.tries>1?' tries':' try')+' per word'+(st.hint?', with hints':''):'No hints, score at the end'} · ${st.count?st.count+' words':'whole list'}</span></div>
+      ${group(lists.filter(l=>!l.builtin),'Your lists')}
+      ${group(lists.filter(l=>l.builtin),'Sight word lists (Dolch)')}
+      <button class="btn" id="go" style="font-size:22px;padding:14px 40px;background:#ffd23f;color:#3b2a04;box-shadow:0 4px 0 #b8901a">Start</button>
+      ${!canSpeak?NOSPK:''}
+    </div></section>`;
+  }
+  if(sess.phase==='done'){
+    const r=Object.entries(sess.results),right=r.filter(x=>x[1].ok).length,miss=r.filter(x=>!x[1].ok);
+    const pct=r.length?Math.round(right/r.length*100):0;
+    return `<section class="band stage"><div class="card">
+      <h2 style="color:#fff">${pct===100?'Perfect score!':pct>=80?'Great work!':pct>=50?'Good practice!':'Keep going, you’re learning!'}</h2>
+      <div class="score">${right}/${r.length}</div>
+      <div>${sess.mode==='practice'?'right on the first try':'spelled correctly'}</div>
+      <ul class="res">${r.map(([w,x])=>`<li><span class="mark ${x.ok?'ok':'no'}">${x.ok?CHK:XX}</span><span class="w">${esc(w)}</span>${x.ok?'':`<span class="t">typed “${esc(x.typed)}”</span>`}</li>`).join('')}</ul>
+      <div class="row">${miss.length?'<button class="btn" id="again" style="background:#ffd23f;color:#3b2a04;box-shadow:0 4px 0 #b8901a">Practice the missed words</button>':''}<button class="btn ghost" id="done">Choose another list</button></div>
+    </div></section>`;
+  }
+  const x=cur(),st2=k.settings,ph=sess.phase,done=Object.keys(sess.results).length;
+  let tiles;
+  if(ph==='retype'||ph==='shown')tiles=`<div class="tiles" aria-label="Your spelling">${tilesFor(sess.reveal,x.w,true)}</div><div class="tiles" aria-label="Correct spelling">${[...x.w].map(c=>`<span class="tile ok">${esc(c)}</span>`).join('')}</div>`;
+  else if(ph==='right')tiles=`<div class="tiles">${[...x.w].map(c=>`<span class="tile ok">${esc(c)}</span>`).join('')}</div>`;
+  else tiles=`<div class="tiles" id="live">${st2.showLen?[...x.w].map((c,i)=>`<span class="tile ghost">&nbsp;</span>`).join(''):tilesFor('',null,false)}</div>`;
+  const blanked=x.s?x.s.replace(new RegExp('\\b'+x.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'____'):'';
+  return `<section class="band stage"><div class="card">
+    ${!canSpeak?NOSPK:''}
+    <div class="count">${sess.mode==='test'?'Test':'Practice'} · Word ${Math.min(sess.i+1,sess.queue.length)} of ${sess.queue.length}</div>
+    <div class="pbar"><i style="width:${Math.round(sess.i/sess.queue.length*100)}%"></i></div>
+    <div class="says"><button class="say" id="sw">${SPK}Hear the word</button>${x.s?`<button class="say" id="ss">${SPK}Hear the sentence</button>`:''}</div>
+    ${tiles}
+    ${ph==='right'||ph==='shown'?`<div class="row"><button class="btn" id="nextBtn" style="background:#ffd23f;color:#3b2a04;box-shadow:0 4px 0 #b8901a">Next word</button></div>`:
+    `<form class="answer" id="form" autocomplete="off"><input id="ans" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the spelling" placeholder="${ph==='retype'?'Type it once':'Type the word'}" value="${esc(sess.typed)}"><button class="btn" style="background:#ffd23f;color:#3b2a04;box-shadow:0 4px 0 #b8901a">${ph==='retype'?'Done':'Check'}</button></form>`}
+    <div class="msg ${sess.msgc}" role="status">${esc(sess.msg)}</div>
+    <div class="hint">${esc(sess.hint)}</div>
+    ${x.s?(sess.showSent||!canSpeak?`<div class="sent">${esc(blanked)}</div>`:'<button class="linkbtn" id="showS">Show the sentence</button>'):''}
+    ${!canSpeak&&ph!=='right'?(sess.peek?`<div class="sent">For a grown-up to read aloud: <b>${esc(x.w)}</b></div>`:'<button class="linkbtn" id="peek">Grown-up: show the word to read aloud</button>'):''}
+    <div class="row" style="margin-top:18px"><button class="linkbtn" id="quit">Stop and see score</button></div>
+  </div></section>`;
+}
+
+function viewProgress(){
+  const k=kid(),h=k.history,t=tricky(k),words=Object.entries(k.stats);
+  const mastered=words.filter(([w,s])=>s.c>=2&&s.c/s.a>=.8&&s.last).length;
+  const fmt=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+  if(!h.length&&!words.length)return `<section class="band"><div class="wrap"><h2>${esc(k.name)}’s progress</h2><div class="panel empty">No practice yet. Finish a round on the Practice tab and scores and tricky words show up here.</div></div></section>`;
+  return `<section class="band"><div class="wrap"><h2>${esc(k.name)}’s progress</h2>
+    <div class="stats"><div class="stat"><b>${h.length}</b>rounds finished</div><div class="stat"><b>${words.length}</b>different words tried</div><div class="stat"><b>${mastered}</b>words mastered</div><div class="stat"><b>${t.length}</b>tricky words</div></div>
+    <div class="grid2">
+      <div class="panel"><h3>Recent rounds</h3><div class="hist">${h.slice(0,12).map(r=>{const p=r.total?Math.round(r.right/r.total*100):0;return `<div class="hrow"><time>${esc(fmt(r.d))}</time><div><div style="font-size:14px;margin-bottom:3px">${esc(r.list)}${r.mode==='test'?' · test':''}</div><div class="bar"><i style="width:${p}%"></i></div></div><b style="white-space:nowrap">${r.right}/${r.total}</b></div>`}).join('')||'<p class="note">No finished rounds yet.</p>'}</div></div>
+      <div class="panel"><h3>Tricky words</h3>${t.length?`<div class="chips">${t.slice(0,40).map(w=>{const s=k.stats[w];return `<span class="chip">${esc(w)}<small>${s.c}/${s.a}</small></span>`}).join('')}</div><p class="note">Missed last time or right less than 3 of 4 times. They show up as “My tricky words” on the Practice tab.</p>`:'<p class="note">None right now. Nice!</p>'}</div>
+    </div></div></section>`;
+}
+
+function viewGrown(){
+  const k=kid(),st=k.settings;
+  const ed=editing&&(editing==='new'?{id:'new',name:'',words:[]}:k.lists.find(l=>l.id===editing));
+  const opt=(v,cur,lab)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${lab}</option>`;
+  return `<section class="band"><div class="wrap">
+  <h2>Grown-ups</h2>
+  <div class="grid2">
+   <div>
+    <div class="panel"><h3>Word lists for ${esc(k.name)}</h3>
+     ${ed?`<label class="f" for="lname">List name</label><input type="text" id="lname" value="${esc(ed.name)}" placeholder="Week 14 spelling">
+      <label class="f" for="lwords">Words, one per line</label>
+      <textarea id="lwords" placeholder="ship - The ship sailed across the sea.">${esc(ed.words.map(x=>x.s?x.w+' - '+x.s:x.w).join('\n'))}</textarea>
+      <p class="note">Add a sentence after a dash to have it read aloud: <b>ship - The ship sailed away.</b> A word without a sentence is just said twice.</p>
+      <div class="row" style="justify-content:flex-start"><button class="btn sm" id="saveList">Save list</button><button class="btn sm ghost" id="cancelList">Cancel</button></div>`
+     :`<ul class="lists">${k.lists.map(l=>`<li><span><b>${esc(l.name)}</b><br><span class="note">${l.words.length} words</span></span><span class="row" style="margin:0">${confirmDel===l.id?`<span class="confirm">Delete this list?<button class="btn sm warn" data-dellist="${l.id}">Delete</button><button class="btn sm ghost" data-nodel>Keep</button></span>`:`<button class="btn sm ghost" data-edit="${l.id}">Edit</button><button class="btn sm ghost" data-askdel="${l.id}">Delete</button>`}</span></li>`).join('')||'<li class="note">No lists yet.</li>'}</ul>
+      <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="newList">Add a word list</button></div>
+      <p class="note">Five Dolch sight word lists (Pre-K through Grade 3) are always available, with a sentence for every word.</p>`}
+    </div>
+    <div class="panel"><h3>Kids</h3><ul class="lists">${S.kids.map(c=>`<li><span style="flex:1 1 140px"><input type="text" data-kname="${c.id}" value="${esc(c.name)}" aria-label="Name"></span><select data-kgrade="${c.id}" aria-label="Grade" style="width:auto">${['Pre-K','Kindergarten','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5'].map(g=>opt(g,c.grade,g)).join('')}</select>${S.kids.length>1?(confirmDel===c.id?`<span class="confirm">Remove ${esc(c.name)} and their progress?<button class="btn sm warn" data-delkid="${c.id}">Remove</button><button class="btn sm ghost" data-nodel>Keep</button></span>`:`<button class="btn sm ghost" data-askdel="${c.id}">Remove</button>`):''}</li>`).join('')}</ul>
+     <div class="row" style="justify-content:flex-start;margin-top:12px"><input type="text" id="newKid" placeholder="New student’s name" style="flex:1 1 180px"><button class="btn sm" id="addKid">Add student</button></div></div>
+   </div>
+   <div>
+    <div class="panel"><h3>Settings for ${esc(k.name)}</h3>
+     <label class="f" for="s-mode">Mode</label><select id="s-mode" data-set="mode">${opt('practice',st.mode,'Practice: feedback and retries')}${opt('test',st.mode,'Test: no feedback, score at the end')}</select>
+     <label class="f" for="s-count">Words per round</label><select id="s-count" data-set="count">${[5,10,15,20,0].map(n=>opt(n,st.count,n?n+' words':'Whole list')).join('')}</select>
+     <label class="f" for="s-tries">Tries before showing the answer (practice)</label><select id="s-tries" data-set="tries">${[1,2,3].map(n=>opt(n,st.tries,n)).join('')}</select>
+     <label class="chk"><input type="checkbox" data-set="hint"${st.hint?' checked':''}>Give hints after a miss (first letter, then length)</label>
+     <label class="chk"><input type="checkbox" data-set="retype"${st.retype?' checked':''}>After a miss, type the correct spelling once</label>
+     <label class="chk"><input type="checkbox" data-set="repeat"${st.repeat?' checked':''}>Bring missed words back at the end of the round</label>
+     <label class="chk"><input type="checkbox" data-set="showLen"${st.showLen?' checked':''}>Show empty tiles for the word’s length</label>
+     <label class="chk"><input type="checkbox" data-set="shuffle"${st.shuffle?' checked':''}>Mix up the word order</label>
+     <label class="f" for="s-rate">Speaking speed</label><select id="s-rate" data-set="rate">${[[.65,'Slow'],[.85,'Easy'],[1,'Normal']].map(([v,l])=>opt(v,st.rate,l)).join('')}</select>
+     ${voices.length?`<label class="f" for="s-voice">Voice</label><select id="s-voice" data-set="voice">${opt('',st.voice,'Device default')}${voices.map(v=>opt(esc(v.name),st.voice,esc(v.name+' ('+v.lang+')'))).join('')}</select>`:''}
+     <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn sm ghost" id="testVoice">${SPK.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px;margin-right:6px"')}Test the voice</button></div>
+    </div>
+    <div class="panel"><h3>Backup and moving devices</h3>
+     <p class="note" style="margin-top:0">Everything is saved on this device only.${saveOk?'':' <b style="color:var(--bad)">Saving is blocked in this browser, so changes will be lost when you close it.</b>'} To move lists and progress to another device, make a backup code here and paste it there.</p>
+     <div class="row" style="justify-content:flex-start"><button class="btn sm ghost" id="mkBackup">Make backup code</button>${backup?'<button class="btn sm ghost" id="copyBackup">Copy code</button>':''}</div>
+     <label class="f" for="bk">Backup code</label><textarea id="bk" style="min-height:90px" placeholder="Paste a backup code here, then press Restore">${esc(backup)}</textarea>
+     <div class="row" style="justify-content:flex-start">${confirmDel==='restore'?`<span class="confirm">Replace everything on this device?<button class="btn sm warn" id="doRestore">Replace</button><button class="btn sm ghost" data-nodel>Cancel</button></span>`:'<button class="btn sm ghost" id="askRestore">Restore from code</button>'}</div>
+    </div>
+   </div>
+  </div></div></section>`;
+}
+
+function render(){
+  const k=kid();
+  $('#app').innerHTML=`<header class="band board navband"><div class="wrap">
+    <div class="top"><h1>Spelling practice</h1><div class="kids" role="group" aria-label="Who is practicing">${S.kids.map(c=>`<button class="kid" data-kid="${c.id}" aria-pressed="${c.id===k.id}">${esc(c.name)}</button>`).join('')}</div></div>
+    <nav role="tablist">${[['practice','Practice'],['progress','Progress'],['grown','Grown-ups']].map(([id,l])=>`<button role="tab" data-tab="${id}" aria-selected="${tab===id}">${l}</button>`).join('')}</nav>
+  </div></header><main>${tab==='practice'?viewPractice():tab==='progress'?viewProgress():viewGrown()}</main>`;
+}
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset,k=kid();
+  if(d.tab){tab=d.tab;editing=null;confirmDel=null;render();if(tab==='practice'&&sess&&sess.phase!=='done')focusIn();return}
+  if(d.kid){if(sess&&sess.phase!=='done'&&d.kid!==S.active)sess=null;S.active=d.kid;save();render();return}
+  if(d.mode){k.settings.mode=d.mode;save();render();return}
+  if(b.id==='go'){const v=document.querySelector('input[name=list]:checked')?.value;const l=allLists(k).find(x=>x.id===v);if(l){S.picked[k.id]=l.id;save();startSession(l)}return}
+  if(b.id==='sw')return sayWord(cur());
+  if(b.id==='ss')return saySentence(cur());
+  if(b.id==='showS'){sess.showSent=true;const t=$('#ans')?.value||'';sess.typed=t;render();focusIn();return}
+  if(b.id==='peek'){sess.peek=true;sess.typed=$('#ans')?.value||'';render();focusIn();return}
+  if(b.id==='nextBtn')return next();
+  if(b.id==='quit'){try{speechSynthesis.cancel()}catch(e){}if(Object.keys(sess.results).length)finish();else{sess=null;render()}return}
+  if(b.id==='again'){const miss=Object.entries(sess.results).filter(x=>!x[1].ok).map(([w])=>({w,s:findSentence(w)}));startSession({name:sess.list+' (missed words)'},miss);return}
+  if(b.id==='done'){sess=null;render();return}
+  if(b.id==='newList'){editing='new';render();$('#lname')?.focus();return}
+  if(d.edit){editing=d.edit;render();return}
+  if(b.id==='cancelList'){editing=null;render();return}
+  if(b.id==='saveList'){
+    const name=$('#lname').value.trim()||'My word list',words=parseList($('#lwords').value);
+    if(!words.length){toast('Add at least one word.');return}
+    if(editing==='new')k.lists.push({id:uid(),name,words});else Object.assign(k.lists.find(l=>l.id===editing),{name,words});
+    editing=null;save();render();toast('List saved.');return;
+  }
+  if(d.askdel){confirmDel=d.askdel;render();return}
+  if('nodel' in d){confirmDel=null;render();return}
+  if(d.dellist){k.lists=k.lists.filter(l=>l.id!==d.dellist);confirmDel=null;save();render();return}
+  if(d.delkid){S.kids=S.kids.filter(c=>c.id!==d.delkid);if(S.active===d.delkid){S.active=S.kids[0].id;sess=null}confirmDel=null;save();render();return}
+  if(b.id==='addKid'){const n=$('#newKid').value.trim();if(!n){$('#newKid').focus();return}const c=newKid(n,'Grade 1');S.kids.push(c);save();render();toast(n+' added.');return}
+  if(b.id==='testVoice')return speak(['Spell. Ship. The ship sailed across the sea. Ship.']);
+  if(b.id==='mkBackup'){backup=btoa(unescape(encodeURIComponent(JSON.stringify(S))));render();return}
+  if(b.id==='copyBackup'){navigator.clipboard?.writeText(backup).then(()=>toast('Copied.'),()=>toast('Select the code and copy it.'));return}
+  if(b.id==='askRestore'){backup=$('#bk').value.trim();if(!backup){toast('Paste a backup code first.');return}confirmDel='restore';render();return}
+  if(b.id==='doRestore'){
+    try{const n=JSON.parse(decodeURIComponent(escape(atob(backup.replace(/\s/g,'')))));if(!n.kids||!n.kids.length)throw 0;S=n;S.picked=S.picked||{};sess=null;save();confirmDel=null;backup='';render();toast('Restored.')}
+    catch(err){confirmDel=null;render();toast('That code didn’t work. Check it was copied whole.')}
+    return;
+  }
+});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='form')check()});
+document.addEventListener('input',e=>{
+  if(e.target.id==='ans'&&sess&&sess.phase==='answer'){
+    const live=$('#live');if(!live)return;const v=e.target.value,x=cur();
+    live.innerHTML=kid().settings.showLen?[...x.w].map((c,i)=>v[i]?`<span class="tile">${esc(v[i])}</span>`:'<span class="tile ghost">&nbsp;</span>').join('')+(v.length>x.w.length?[...v.slice(x.w.length)].map(c=>`<span class="tile">${esc(c)}</span>`).join(''):''):tilesFor(v,null,false);
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target,k=kid();
+  if(t.dataset.set){const key=t.dataset.set;let v=t.type==='checkbox'?t.checked:t.value;if(['count','tries'].includes(key))v=+v;if(key==='rate')v=+v;k.settings[key]=v;save();if(key==='mode')render();return}
+  if(t.dataset.kname){const c=S.kids.find(c=>c.id===t.dataset.kname);c.name=t.value.trim()||c.name;save();render();return}
+  if(t.dataset.kgrade){S.kids.find(c=>c.id===t.dataset.kgrade).grade=t.value;save();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newKid'){e.preventDefault();$('#addKid').click()}});
+
+window.claude?.hot?.snapshot?.(()=>({sess,tab}));
+const start=d=>{if(d&&d.tab)tab=d.tab;if(d&&d.sess)sess=d.sess;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
