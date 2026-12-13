@@ -1,0 +1,197 @@
+// Grade-level spelling words. Every device that opens the app loads these.
+// They follow the spelling patterns usually taught at each grade (not sight words).
+// Same format as word-lists.txt: "# List name", then "word - sentence" lines.
+// Name lists "Kindergarten ..." or "Grade N ..." so the app can match a student's grade.
+
+# Kindergarten spelling
+// Short vowels: consonant-vowel-consonant words
+cat - The cat is sleeping.
+map - We looked at the map.
+bag - Put the book in your bag.
+jam - I like jam on toast.
+hen - The hen laid an egg.
+pet - A fish is a good pet.
+bed - It is time for bed.
+red - The fire truck is red.
+web - The spider made a web.
+ten - I have ten toes.
+pig - The pig rolled in the mud.
+sit - Please sit on the rug.
+lip - I bit my lip.
+pin - Grandma used a pin to fix my coat.
+kid - The kid kicked the ball.
+dog - The dog wagged its tail.
+hop - Bunnies hop in the grass.
+top - Put the lid on top.
+fox - The fox has a bushy tail.
+box - The toys are in the box.
+sun - The sun is very bright.
+bug - A bug crawled on the leaf.
+cup - Fill the cup with water.
+run - I like to run at recess.
+mud - My boots are full of mud.
+
+# Grade 1 spelling
+// Digraphs (sh, ch, th, wh, ck), blends, silent e, -ng
+ship - The ship sailed away.
+fish - We saw a fish in the pond.
+chin - He has jam on his chin.
+much - How much does it cost?
+that - I want that red apple.
+bath - The baby had a bath.
+with - Come with me to the store.
+when - When will we eat lunch?
+duck - The duck swam in the lake.
+black - My cat is black.
+frog - The frog jumped into the water.
+stop - Stop at the corner.
+clap - Clap your hands to the song.
+drum - He plays the drum in the band.
+flag - The flag waves in the wind.
+green - Leaves are green in summer.
+nest - The bird built a nest.
+hand - Hold my hand when we cross.
+jump - Can you jump over the rope?
+cake - We had cake at the party.
+bike - I ride my bike to the park.
+kite - The kite flew high.
+home - We walked home from school.
+cute - The puppy is so cute.
+rain - We need boots in the rain.
+play - Let's play a game.
+tree - A squirrel ran up the tree.
+boat - We rowed the boat across the lake.
+sing - Let's sing a song.
+ring - The bell will ring soon.
+
+# Grade 2 spelling
+// Vowel teams, r-controlled vowels, plurals, -ed endings, compound words
+train - The train went into the tunnel.
+snail - The snail moved slowly.
+sleep - I sleep with my teddy bear.
+beach - We built a castle at the beach.
+light - Turn on the light.
+night - The stars come out at night.
+snow - We made a snowman in the snow.
+coat - Zip up your coat.
+moon - The moon is full tonight.
+school - We walk to school.
+cloud - A big cloud covered the sun.
+house - Our house has a red door.
+chair - Pull up a chair.
+star - I wished on a star.
+farm - The farm has cows and pigs.
+corn - We ate corn on the cob.
+horse - She rode a brown horse.
+bird - A bird sang outside my window.
+turn - It is your turn to roll.
+boys - The boys raced to the fence.
+toys - Put your toys away.
+foxes - Two foxes ran across the field.
+jumped - The cat jumped onto the table.
+played - We played tag after lunch.
+sunshine - The sunshine felt warm.
+rainbow - A rainbow came out after the storm.
+cookie - May I have a cookie?
+happy - The puppy looks happy.
+funny - That joke was funny.
+because - I wore a hat because it was sunny.
+
+# Grade 3 spelling
+// Prefixes and suffixes, doubling, y to i, silent letters, homophones
+unhappy - The boy was unhappy when it rained.
+redo - I had to redo my math page.
+careful - Be careful with the glass.
+helpless - The baby bird was helpless.
+quickly - She quickly ran home.
+running - The dog is running in the yard.
+hopping - The rabbit is hopping away.
+stopped - The bus stopped at the corner.
+babies - The babies are sleeping.
+ponies - The ponies ate hay.
+knife - Use a knife to cut the bread.
+write - Write your name at the top.
+wrong - I took the wrong bus.
+laugh - Funny movies make me laugh.
+friend - My friend lives next door.
+their - The students hung up their coats.
+there - Put the box over there.
+they're - They're coming to dinner tonight.
+whole - I ate the whole sandwich.
+hole - The dog dug a hole.
+bridge - We drove over the bridge.
+kitchen - Mom is cooking in the kitchen.
+giant - The giant had big boots.
+bottle - Fill the water bottle.
+middle - Stand in the middle of the line.
+already - I already ate breakfast.
+enough - Do we have enough chairs?
+thought - I thought it would snow.
+different - Every snowflake is different.
+answer - Raise your hand to answer.
+
+# Grade 4 spelling
+// Multisyllable words, -tion and -ous, silent letters, irregular plurals, tricky words
+vacation - We went to the beach on vacation.
+question - May I ask a question?
+nation - The whole nation watched the game.
+famous - She wants to be a famous singer.
+nervous - I was nervous before the test.
+dangerous - Crossing without looking is dangerous.
+island - We took a boat to the island.
+autumn - Leaves change color in autumn.
+climb - Let's climb the hill.
+thumb - I hurt my thumb.
+children - The children played outside.
+mice - Two mice lived in the barn.
+women - The women formed a team.
+weather - The weather is cold today.
+whether - I don't know whether it will rain.
+through - We walked through the woods.
+though - It was sunny, though it was cold.
+caught - He caught the ball.
+daughter - Their daughter is in fourth grade.
+impossible - It is impossible to lick your elbow.
+disappear - The magician made the coin disappear.
+beautiful - The sunset was beautiful.
+imagine - Imagine a dragon in the sky.
+exercise - Exercise keeps your heart strong.
+favorite - Pizza is my favorite food.
+library - I borrowed a book from the library.
+calendar - Mark the date on the calendar.
+celebrate - We celebrate birthdays with cake.
+separate - Separate the red blocks from the blue.
+believe - I believe you can do it.
+
+# Grade 5 spelling
+// Greek and Latin roots, -able and -ible, -ence and -ance, commonly misspelled words
+necessary - Is it necessary to bring a pencil?
+government - The government builds roads.
+environment - We should protect the environment.
+temperature - The temperature dropped tonight.
+independent - She is an independent reader.
+responsible - I am responsible for feeding the dog.
+comfortable - This chair is comfortable.
+incredible - The view from the top was incredible.
+invisible - Air is invisible.
+experience - Camping was a fun experience.
+appearance - The clown's appearance made us laugh.
+recommend - I recommend this book.
+occasion - A wedding is a special occasion.
+definitely - I will definitely be there.
+especially - I like fruit, especially mangoes.
+immediately - Come here immediately.
+knowledge - Reading builds knowledge.
+muscle - Running makes your leg muscle stronger.
+rhythm - Clap to the rhythm of the music.
+schedule - Check the schedule for practice times.
+science - Science is my favorite subject.
+photograph - Mom took a photograph of us.
+telescope - We saw Saturn through a telescope.
+biography - I read a biography of a famous inventor.
+transport - Trucks transport food to stores.
+decision - Making a decision can be hard.
+explanation - The teacher gave a clear explanation.
+achievement - Finishing the race was a big achievement.
+neighbor - Our neighbor has a friendly dog.
+guarantee - I can't guarantee it won't rain.

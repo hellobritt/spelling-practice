@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change index.html so tablets pick up the new copy.
-const VERSION = 'spelling-v4';
+const VERSION = 'spelling-v5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Shared word lists: always try for the latest, use the saved copy offline.
-  if (url.origin === location.origin && url.pathname.endsWith('/word-lists.txt')) {
+  if (url.origin === location.origin && /\/(word-lists|grade-words)\.txt$/.test(url.pathname)) {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return r; })
       .catch(() => caches.match(req)));
     return;

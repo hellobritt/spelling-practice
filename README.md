@@ -11,3 +11,7 @@ When you change `index.html`, bump `VERSION` in `sw.js` so installed copies upda
 `word-lists.txt` holds word lists that load on every device. Start a list with `# List name`, then one word per line, optionally followed by ` - ` and a sentence to read aloud. Lines starting with `//` are notes. The file is public, so keep names and scores out of it.
 
 To add a list from inside the app, use **Share** on a list in the Grown-ups tab. With a fine-grained token (this repository only, Contents: Read and write) connected under "Share lists to GitHub", the app writes to `word-lists.txt` directly. Without one, it shows the text to paste. The token stays in that device's browser and is never included in backup codes.
+
+## Grade-level spelling
+
+`grade-words.txt` has a spelling list for each grade, Kindergarten through Grade 5, built around the patterns usually taught at that level. Same format as `word-lists.txt`. Name lists "Kindergarten ..." or "Grade N ..." so the app starts each student on the list for their grade.
