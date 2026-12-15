@@ -84,6 +84,9 @@ button{font-family:inherit}
 .seg{display:inline-flex;background:#ffffff1f;border-radius:12px;padding:4px}
 .seg button{border:0;background:none;color:#fff;font:600 16px Fredoka,sans-serif;padding:8px 16px;border-radius:9px;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:var(--board2)}
+.startbar{position:sticky;bottom:0;z-index:2;display:flex;justify-content:center;margin:4px calc(-1*max(5vw,16px)) 0;padding:28px max(5vw,16px) calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(light-dark(#15297f00,#0f1a5200),light-dark(#15297f,#0f1a52) 26px)}
+.startbar .btn{font-size:21px;padding:14px 28px;background:#ffd23f;color:#3b2a04;box-shadow:0 4px 0 #b8901a,0 6px 18px #0006;max-width:100%;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;justify-content:center}
+.startbar .btn small{font:500 16px Andika,sans-serif;opacity:.85}
 .score{font:700 clamp(56px,12vw,92px)/1 Fredoka,sans-serif;margin:8px 0}
 .res{list-style:none;padding:0;margin:18px auto;max-width:520px;text-align:left;display:grid;gap:6px}
 .res li{display:flex;align-items:center;gap:12px;background:#ffffff14;border-radius:12px;padding:8px 14px}
@@ -536,7 +539,7 @@ function viewPractice(){
       ${group(lists.filter(l=>l.shared),'Shared lists')}
       ${group(lists.filter(l=>l.grade),'Grade-level spelling')}
       ${group(lists.filter(l=>l.builtin&&!l.shared&&!l.grade),'Sight word lists (Dolch)')}
-      <button class="btn" id="go" style="font-size:22px;padding:14px 40px;background:#ffd23f;color:#3b2a04;box-shadow:0 4px 0 #b8901a">Start</button>
+      <div class="startbar"><button class="btn" id="go">Start <small id="goName">${esc((lists.find(l=>l.id===pick)||{}).name||'')}</small></button></div>
       ${!canSpeak?NOSPK:''}
     </div></section>`;
   }
@@ -728,6 +731,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target,k=kid();
+  if(t.name==='list'){const l=allLists(k).find(x=>x.id===t.value);if(l){$('#goName').textContent=l.name;S.picked[k.id]=l.id;save()}return}
   if(t.dataset.set){const key=t.dataset.set;let v=t.type==='checkbox'?t.checked:t.value;if(['count','tries'].includes(key))v=+v;if(key==='rate')v=+v;k.settings[key]=v;save();if(key==='mode')render();return}
   if(t.dataset.kname){const c=S.kids.find(c=>c.id===t.dataset.kname);c.name=t.value.trim()||c.name;save();render();return}
   if(t.dataset.kgrade){S.kids.find(c=>c.id===t.dataset.kgrade).grade=t.value;save();return}
