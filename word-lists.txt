@@ -165,6 +165,7 @@ stationary - The car stayed stationary at the red light.
 stationery - I wrote a note on my pretty stationery.
 winter - We build snowmen in the winter.
 break - Be careful not to break the glass.
+stayed - We stayed inside because it was raining.
 
 # Craddock
 smashed - The glass smashed on the floor.
