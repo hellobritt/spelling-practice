@@ -45,6 +45,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 button{font-family:inherit}
 .btn{font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--board);color:#fff;box-shadow:0 3px 0 var(--board2)}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--board2)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .btn.ghost{background:var(--soft);color:var(--ink);box-shadow:0 3px 0 var(--line)}
 .btn.warn{background:var(--bad);box-shadow:0 3px 0 #8a2414}
 .btn.sm{font-size:15px;padding:8px 14px;min-height:40px}
@@ -406,6 +407,31 @@ function allLists(k){
   return out.concat(k.lists.map(l=>({...l,level:l.words.length+' words'})),SHARED,GRADES,DOLCH);
 }
 
+/* list picking: several lists can be mixed into one round */
+function pickedLists(k,lists){
+  const ids=[].concat(S.picked[k.id]||[]);
+  const got=lists.filter(l=>ids.includes(l.id));
+  if(got.length)return got;
+  const gradeList=lists.find(l=>l.grade&&l.name.toLowerCase().startsWith(String(k.grade).toLowerCase()+' '));
+  const first=gradeList||lists[0];
+  return first?[first]:[];
+}
+function checkedLists(k){
+  const ids=[...document.querySelectorAll('input[name=list]:checked')].map(i=>i.value);
+  return allLists(k).filter(l=>ids.includes(l.id));
+}
+function combineLists(ls){
+  if(ls.length===1)return ls[0];
+  const seen=new Set(),words=[];
+  ls.forEach(l=>l.words.forEach(x=>{const key=x.w&&norm(x.w);if(key&&!seen.has(key)){seen.add(key);words.push(x)}}));
+  return{name:ls.map(l=>l.name).join(' + '),words};
+}
+function pickLabel(ls){
+  if(!ls.length)return 'Pick a list';
+  if(ls.length===1)return ls[0].name;
+  return ls.length+' lists · '+combineLists(ls).words.length+' words';
+}
+
 /* speech */
 let voices=[];
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){voices=[]}}
@@ -527,19 +553,19 @@ function tilesFor(typed,target,mark){
 function viewPractice(){
   const k=kid(),st=k.settings;
   if(!sess){
-    const lists=allLists(k),gradeList=lists.find(l=>l.grade&&l.name.toLowerCase().startsWith(String(k.grade).toLowerCase()+' ')),pick=S.picked[k.id]&&lists.find(l=>l.id===S.picked[k.id])?S.picked[k.id]:(gradeList||lists[0]).id;
-    const group=(arr,title)=>arr.length?`<div class="sect">${title}</div><div class="picker">${arr.map(l=>`<label class="opt"><input type="radio" name="list" value="${esc(l.id)}"${l.id===pick?' checked':''}><span><b>${esc(l.name)}</b><small>${esc(l.level)}</small></span></label>`).join('')}</div>`:'';
+    const lists=allLists(k),picks=pickedLists(k,lists);
+    const group=(arr,title)=>arr.length?`<div class="sect">${title}</div><div class="picker">${arr.map(l=>`<label class="opt"><input type="checkbox" name="list" value="${esc(l.id)}"${picks.includes(l)?' checked':''}><span><b>${esc(l.name)}</b><small>${esc(l.level)}</small></span></label>`).join('')}</div>`:'';
     return `<section class="band stage"><div class="card">
       <div class="tiles" aria-hidden="true">${[...'SPELL'].map(c=>`<span class="tile">${c}</span>`).join('')}</div>
       <h2 style="color:#fff">Ready, ${esc(k.name)}?</h2>
-      <p style="margin:0 0 14px;opacity:.9">You’ll hear a word, then hear it in a sentence. Type how it’s spelled.</p>
+      <p style="margin:0 0 14px;opacity:.9">You’ll hear a word, then hear it in a sentence. Type how it’s spelled. Pick one list or several to mix together.</p>
       <div class="modeline"><span class="seg" role="group" aria-label="Mode"><button data-mode="practice" aria-pressed="${st.mode==='practice'}">Practice</button><button data-mode="test" aria-pressed="${st.mode==='test'}">Test</button></span>
       <span>${st.mode==='practice'?st.tries+(st.tries>1?' tries':' try')+' per word'+(st.hint?', with hints':''):'No hints, score at the end'} · ${st.count?st.count+' words':'whole list'}</span></div>
       ${group(lists.filter(l=>!l.builtin),'Your lists')}
       ${group(lists.filter(l=>l.shared),'Shared lists')}
       ${group(lists.filter(l=>l.grade),'Grade-level spelling')}
       ${group(lists.filter(l=>l.builtin&&!l.shared&&!l.grade),'Sight word lists (Dolch)')}
-      <div class="startbar"><button class="btn" id="go">Start <small id="goName">${esc((lists.find(l=>l.id===pick)||{}).name||'')}</small></button></div>
+      <div class="startbar"><button class="btn" id="go"${picks.length?'':' disabled'}>Start <small id="goName">${esc(pickLabel(picks))}</small></button></div>
       ${!canSpeak?NOSPK:''}
     </div></section>`;
   }
@@ -658,7 +684,7 @@ document.addEventListener('click',e=>{
   if(d.tab){tab=d.tab;editing=null;confirmDel=null;copying=null;sharing=null;shareText='';render();if(tab==='practice'&&sess&&sess.phase!=='done')focusIn();return}
   if(d.kid){if(sess&&sess.phase!=='done'&&d.kid!==S.active)sess=null;S.active=d.kid;save();render();return}
   if(d.mode){k.settings.mode=d.mode;save();render();return}
-  if(b.id==='go'){const v=document.querySelector('input[name=list]:checked')?.value;const l=allLists(k).find(x=>x.id===v);if(l){S.picked[k.id]=l.id;save();startSession(l)}return}
+  if(b.id==='go'){const ls=checkedLists(k);if(!ls.length){toast('Pick at least one list.');return}S.picked[k.id]=ls.map(l=>l.id);save();startSession(combineLists(ls));return}
   if(b.id==='sw')return sayWord(cur());
   if(b.id==='ss')return saySentence(cur());
   if(b.id==='showS'){sess.showSent=true;const t=$('#ans')?.value||'';sess.typed=t;render();focusIn();return}
@@ -731,7 +757,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target,k=kid();
-  if(t.name==='list'){const l=allLists(k).find(x=>x.id===t.value);if(l){$('#goName').textContent=l.name;S.picked[k.id]=l.id;save()}return}
+  if(t.name==='list'){const ls=checkedLists(k);$('#goName').textContent=pickLabel(ls);$('#go').disabled=!ls.length;if(ls.length){S.picked[k.id]=ls.map(l=>l.id);save()}return}
   if(t.dataset.set){const key=t.dataset.set;let v=t.type==='checkbox'?t.checked:t.value;if(['count','tries'].includes(key))v=+v;if(key==='rate')v=+v;k.settings[key]=v;save();if(key==='mode')render();return}
   if(t.dataset.kname){const c=S.kids.find(c=>c.id===t.dataset.kname);c.name=t.value.trim()||c.name;save();render();return}
   if(t.dataset.kgrade){S.kids.find(c=>c.id===t.dataset.kgrade).grade=t.value;save();return}
