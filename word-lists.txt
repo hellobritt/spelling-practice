@@ -166,6 +166,7 @@ stationery - I wrote a note on my pretty stationery.
 winter - We build snowmen in the winter.
 break - Be careful not to break the glass.
 stayed - We stayed inside because it was raining.
+back - Please put the book back on the shelf.
 
 # Craddock
 smashed - The glass smashed on the floor.
