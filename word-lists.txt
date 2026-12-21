@@ -142,3 +142,24 @@ undercover - The undercover spy wore a disguise.
 bruise - I got a bruise when I fell.
 accuse - Don't accuse your sister without proof.
 stew - We had beef stew for dinner.
+steel - The bridge is made of strong steel.
+steal - It is wrong to steal from others.
+lesson - Today's math lesson was about fractions.
+manor - The rich family lived in a big manor.
+manner - She spoke in a kind and gentle manner.
+pedal - Push the pedal to make the bike go.
+peddle - The farmers peddle fresh corn at the market.
+berry - I picked a ripe berry from the bush.
+bury - The dog likes to bury its bones.
+hanger - Put your shirt on a hanger.
+hangar - The airplane rolled into the hangar.
+overdue - My library book is overdue.
+rain - Bring an umbrella in case of rain.
+reign - The queen's reign lasted many years.
+receive - I hope to receive a letter soon.
+against - Our team played against the Tigers.
+routine - Brushing my teeth is part of my bedtime routine.
+style - I like the style of your new haircut.
+principle - Being fair is an important principle.
+stationary - The car stayed stationary at the red light.
+stationery - I wrote a note on my pretty stationery.
