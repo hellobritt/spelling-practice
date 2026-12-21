@@ -260,3 +260,12 @@ noble - The noble knight helped the village.
 snuggled - The kitten snuggled up in my lap.
 example - Can you give me an example?
 kettle - The kettle whistled on the stove.
+need - Plants need water to grow.
+sheep - The sheep ate grass in the field.
+three - I have three pets.
+leaf - A red leaf fell from the tree.
+meal - Dinner is my favorite meal.
+peace - The two countries made peace.
+trolley - We rode the trolley downtown.
+teammate - My teammate passed me the ball.
+bumblebee - A fuzzy bumblebee buzzed by the flowers.
