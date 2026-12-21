@@ -359,7 +359,7 @@ warm|My blanket is warm.`}
 let SHARED=[],GRADES=[];
 const KEY='spelling-practice.v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
-const defSettings=()=>({mode:'practice',tries:2,hint:true,retype:true,repeat:true,count:10,shuffle:true,rate:.85,voice:'',showLen:false});
+const defSettings=()=>({mode:'practice',tries:2,hint:true,retype:true,repeat:true,count:10,shuffle:true,rate:.85,voice:'',showLen:false,showSent:true});
 const newKid=(name,grade)=>({id:uid(),name,grade,settings:defSettings(),lists:[],stats:{},history:[]});
 function seed(){
   const h=newKid('Heath','Grade 1'),z=newKid('Hazel','Kindergarten');
@@ -596,7 +596,7 @@ function viewPractice(){
     `<form class="answer" id="form" autocomplete="off"><input id="ans" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the spelling" placeholder="${ph==='retype'?'Type it once':'Type the word'}" value="${esc(sess.typed)}"><button class="btn" style="background:#ffd23f;color:#3b2a04;box-shadow:0 4px 0 #b8901a">${ph==='retype'?'Done':'Check'}</button></form>`}
     <div class="msg ${sess.msgc}" role="status">${esc(sess.msg)}</div>
     <div class="hint">${esc(sess.hint)}</div>
-    ${x.s?(sess.showSent||!canSpeak?`<div class="sent">${esc(blanked)}</div>`:'<button class="linkbtn" id="showS">Show the sentence</button>'):''}
+    ${x.s?(sess.showSent||st2.showSent!==false||!canSpeak?`<div class="sent">${esc(blanked)}</div>`:'<button class="linkbtn" id="showS">Show the sentence</button>'):''}
     ${!canSpeak&&ph!=='right'?(sess.peek?`<div class="sent">For a grown-up to read aloud: <b>${esc(x.w)}</b></div>`:'<button class="linkbtn" id="peek">Grown-up: show the word to read aloud</button>'):''}
     <div class="row" style="margin-top:18px"><button class="linkbtn" id="quit">Stop and see score</button></div>
   </div></section>`;
@@ -645,6 +645,7 @@ function viewGrown(){
      <label class="chk"><input type="checkbox" data-set="hint"${st.hint?' checked':''}>Give hints after a miss (first letter, then length)</label>
      <label class="chk"><input type="checkbox" data-set="retype"${st.retype?' checked':''}>After a miss, type the correct spelling once</label>
      <label class="chk"><input type="checkbox" data-set="repeat"${st.repeat?' checked':''}>Bring missed words back at the end of the round</label>
+     <label class="chk"><input type="checkbox" data-set="showSent"${st.showSent!==false?' checked':''}>Always show the sentence (with the word blanked out)</label>
      <label class="chk"><input type="checkbox" data-set="showLen"${st.showLen?' checked':''}>Show empty tiles for the word’s length</label>
      <label class="chk"><input type="checkbox" data-set="shuffle"${st.shuffle?' checked':''}>Mix up the word order</label>
      <label class="f" for="s-rate">Speaking speed</label><select id="s-rate" data-set="rate">${[[.65,'Slow'],[.85,'Easy'],[1,'Normal']].map(([v,l])=>opt(v,st.rate,l)).join('')}</select>
