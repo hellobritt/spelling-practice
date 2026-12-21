@@ -14,3 +14,131 @@ bat - A bat flies at night.
 man - The man waved hello.
 fan - Turn on the fan.
 pan - Dad cooks eggs in a pan.
+
+# dunsmore
+their - The kids hung their coats on the hooks.
+fifty - There are fifty states in the United States.
+angry - The angry cat hissed at the dog.
+valley - A river runs through the green valley.
+empty - My cereal bowl is empty.
+steady - Hold the ladder steady for me.
+prairie - Tall grass waves on the prairie.
+colony - An ant colony lives under the sidewalk.
+lonely - The puppy felt lonely without its family.
+too - This soup is too hot to eat.
+aloud - Our teacher read the story aloud.
+south - Many birds fly south for the winter.
+tower - The castle has a tall stone tower.
+false - Is that sentence true or false?
+pause - Press pause so we can get a snack.
+cause - Rain can cause the river to flood.
+amount - Add a small amount of salt.
+cloudier - Today is cloudier than yesterday.
+author - The author signed my book.
+ounce - An ounce of cheese is a small piece.
+allowed - Dogs are allowed in this park.
+lessen - A bandage can lessen the pain.
+who's - Who's ready to go outside?
+overdo - Don't overdo it on your first long run.
+principal - The principal visited our class.
+skipped - She skipped all the way home.
+admitted - He admitted that he ate the last cookie.
+traced - I traced my hand on the paper.
+thirteen - My cousin is thirteen years old.
+block - We live on the same block.
+shown - We were shown how to tie a knot.
+oatmeal - I eat warm oatmeal for breakfast.
+wrote - I wrote a letter to my grandma.
+fellow - He is a friendly fellow.
+scold - Mom did not scold me for the spill.
+coast - We drove along the coast to see the ocean.
+add - Add two and three to get five.
+locate - Can you locate our town on the map?
+slope - We sledded down the snowy slope.
+throat - I have a sore throat.
+host - Our class will host the school play.
+online - We found the answer online.
+shock - The loud thunder gave me a shock.
+solve - Can you solve this riddle?
+known - I have known my best friend since kindergarten.
+remote - Who has the TV remote?
+stock - The store has new toys in stock.
+boast - It is not kind to boast about winning.
+globe - Spin the globe and find Africa.
+crime - Stealing is a crime.
+flight - Our flight leaves at noon.
+witness - Did anyone witness the accident?
+build - Let's build a fort with blankets.
+borrow - May I borrow your pencil?
+compose - She likes to compose songs on the piano.
+rocket - The rocket blasted into space.
+doctor - The doctor checked my ears.
+wait - Please wait for your turn.
+weight - The nurse checked my weight.
+heard - I heard a bird singing.
+herd - A herd of cows walked across the field.
+days - There are seven days in a week.
+daze - I was in a daze after the long trip.
+heel - My new shoe rubbed my heel.
+heal - The cut on my knee will heal soon.
+peak - We climbed to the peak of the mountain.
+peek - No peeking! Don't peek at your present.
+sent - I sent my friend a birthday card.
+cent - A penny is worth one cent.
+scent - The roses have a sweet scent.
+feet - I wiggled my toes on both feet.
+feat - Climbing the mountain was a big feat.
+vain - The vain prince looked in the mirror all day.
+vane - The weather vane points the way the wind blows.
+vein - Blood moves through a vein in your arm.
+miner - The miner dug for gold deep underground.
+minor - It was only a minor scrape.
+whose - Whose backpack is this?
+bloom - Tulips bloom in the spring.
+cookbook - Dad found a pancake recipe in the cookbook.
+tool - A hammer is a useful tool.
+shampoo - I wash my hair with shampoo.
+put - Put your shoes by the door.
+wool - My warm hat is made of wool.
+stool - I stood on a stool to reach the shelf.
+proof - Muddy paw prints were proof the dog came in.
+prove - Can you prove your answer is right?
+group - Our group made a poster together.
+brook - We waded in the cool brook.
+foolish - It is foolish to play near the road.
+bush - A rabbit hid under the bush.
+crooked - The picture on the wall is crooked.
+booth - We sat in a booth at the diner.
+raccoon - A raccoon tipped over our trash can.
+hook - Hang your coat on the hook.
+groom - The groom smiled at the wedding.
+roof - Snow covered the roof of the house.
+soup - Grandpa made chicken soup.
+fruit - An apple is my favorite fruit.
+crew - The ship's crew raised the sails.
+trunk - An elephant uses its trunk to drink.
+rescue - The firefighter came to rescue the kitten.
+cartoon - We watched a funny cartoon.
+choose - Choose a book from the shelf.
+childhood - Grandma told stories about her childhood.
+bookstore - We bought a new book at the bookstore.
+bunch - I ate a bunch of grapes.
+argue - My brother and I argue about who goes first.
+crumb - The bird picked up a bread crumb.
+tune - She hummed a happy tune.
+juice - I drink orange juice with breakfast.
+refuse - I refuse to eat mushrooms.
+truth - Always tell the truth.
+young - The young deer stayed close to its mother.
+clue - The detective found a clue.
+amuse - The clown tried to amuse the children.
+suit - Dad wore a suit to the wedding.
+rude - It is rude to interrupt.
+trust - I trust my best friend.
+dew - The grass was wet with morning dew.
+stuck - My kite got stuck in a tree.
+brush - Brush your teeth before bed.
+undercover - The undercover spy wore a disguise.
+bruise - I got a bruise when I fell.
+accuse - Don't accuse your sister without proof.
+stew - We had beef stew for dinner.
