@@ -163,6 +163,8 @@ style - I like the style of your new haircut.
 principle - Being fair is an important principle.
 stationary - The car stayed stationary at the red light.
 stationery - I wrote a note on my pretty stationery.
+winter - We build snowmen in the winter.
+break - Be careful not to break the glass.
 
 # Craddock
 smashed - The glass smashed on the floor.
