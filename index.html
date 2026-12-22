@@ -80,6 +80,10 @@ button{font-family:inherit}
 .opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--board)}
 .opt b{font-family:Fredoka,sans-serif;font-weight:600;display:block;line-height:1.2}
 .opt small{opacity:.8;font-size:14px}
+.older{text-align:left;margin:-10px 0 18px}
+.older summary{cursor:pointer;font:600 16px Fredoka,sans-serif;opacity:.9;padding:8px 2px;min-height:40px}
+.older summary:focus-visible{outline:3px solid #ffd23f;outline-offset:2px;border-radius:6px}
+.older .picker{margin-top:6px}
 .sect{font:600 17px Fredoka,sans-serif;text-align:left;margin-top:8px;opacity:.9}
 .modeline{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;margin-bottom:18px;font-size:16px}
 .seg{display:inline-flex;background:#ffffff1f;border-radius:12px;padding:4px}
@@ -462,7 +466,7 @@ const cleanName=n=>n.replace(/^#+/,'').trim();
 function listBlock(l){return ['# '+cleanName(l.name),...l.words.map(x=>x.s?x.w+' - '+x.s:x.w)]}
 function mergeList(txt,l){
   const lines=txt.replace(/\s+$/,'').split('\n'),name=cleanName(l.name).toLowerCase(),block=listBlock(l);
-  const isHead=x=>x.trim().startsWith('#');
+  const isHead=x=>/^#(?!#)/.test(x.trim());
   const i=lines.findIndex(x=>isHead(x)&&cleanName(x.trim()).toLowerCase()===name);
   if(i<0)return{text:(txt.trim()?lines.concat('',block):block).join('\n')+'\n',updated:false};
   let j=i+1;while(j<lines.length&&!isHead(lines[j]))j++;
@@ -554,7 +558,10 @@ function viewPractice(){
   const k=kid(),st=k.settings;
   if(!sess){
     const lists=allLists(k),picks=pickedLists(k,lists);
-    const group=(arr,title)=>arr.length?`<div class="sect">${title}</div><div class="picker">${arr.map(l=>`<label class="opt"><input type="checkbox" name="list" value="${esc(l.id)}"${picks.includes(l)?' checked':''}><span><b>${esc(l.name)}</b><small>${esc(l.level)}</small></span></label>`).join('')}</div>`:'';
+    const optHtml=l=>`<label class="opt"><input type="checkbox" name="list" value="${esc(l.id)}"${picks.includes(l)?' checked':''}><span><b>${esc(l.name)}</b><small>${esc(l.level)}</small></span></label>`;
+    const group=(arr,title)=>arr.length?`<div class="sect">${title}</div><div class="picker">${arr.map(optHtml).join('')}</div>`:'';
+    const olderBy={};lists.filter(l=>l.older).forEach(l=>(olderBy[l.parent]||(olderBy[l.parent]=[])).push(l));
+    const folds=Object.entries(olderBy).map(([pid,arr])=>`<details class="older"${arr.some(l=>picks.includes(l))?' open':''}><summary>Earlier weeks: ${esc((lists.find(l=>l.id===pid)||{}).name||'')} (${arr.length})</summary><div class="picker">${arr.map(optHtml).join('')}</div></details>`).join('');
     return `<section class="band stage"><div class="card">
       <div class="tiles" aria-hidden="true">${[...'SPELL'].map(c=>`<span class="tile">${c}</span>`).join('')}</div>
       <h2 style="color:#fff">Ready, ${esc(k.name)}?</h2>
@@ -562,7 +569,7 @@ function viewPractice(){
       <div class="modeline"><span class="seg" role="group" aria-label="Mode"><button data-mode="practice" aria-pressed="${st.mode==='practice'}">Practice</button><button data-mode="test" aria-pressed="${st.mode==='test'}">Test</button></span>
       <span>${st.mode==='practice'?st.tries+(st.tries>1?' tries':' try')+' per word'+(st.hint?', with hints':''):'No hints, score at the end'} · ${st.count?st.count+' words':'whole list'}</span></div>
       ${group(lists.filter(l=>!l.builtin),'Your lists')}
-      ${group(lists.filter(l=>l.shared),'Shared lists')}
+      ${group(lists.filter(l=>l.shared&&!l.older),'Shared lists')}${folds}
       ${group(lists.filter(l=>l.grade),'Grade-level spelling')}
       ${group(lists.filter(l=>l.builtin&&!l.shared&&!l.grade),'Sight word lists (Dolch)')}
       <div class="startbar"><button class="btn" id="go"${picks.length?'':' disabled'}>Start <small id="goName">${esc(pickLabel(picks))}</small></button></div>
@@ -632,7 +639,7 @@ function viewGrown(){
      :`<ul class="lists">${k.lists.map(l=>`<li><span><b>${esc(l.name)}</b><br><span class="note">${l.words.length} words</span></span><span class="row" style="margin:0">${confirmDel===l.id?`<span class="confirm">Delete this list?<button class="btn sm warn" data-dellist="${l.id}">Delete</button><button class="btn sm ghost" data-nodel>Keep</button></span>`:copying===l.id?`<span class="confirm" style="color:var(--ink)">Copy to <select id="copyTo" style="width:auto;min-height:40px">${S.kids.length>2?'<option value="all">All other students</option>':''}${S.kids.filter(c=>c.id!==k.id).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button class="btn sm" data-docopy="${l.id}">Copy</button><button class="btn sm ghost" data-nodel>Cancel</button></span>`:sharing===l.id?`<span class="confirm" style="color:var(--ink)">${ghLoad().token?'Add this list to the shared lists on GitHub? Anyone with the link can see it.':'Not connected to GitHub on this device. Copy the list and paste it into word-lists.txt yourself?'}<button class="btn sm" data-doshare="${l.id}"${busy?' disabled':''}>${busy?'Adding…':ghLoad().token?'Add':'Show the text'}</button><button class="btn sm ghost" data-nodel>Cancel</button></span>`:`<button class="btn sm ghost" data-edit="${l.id}">Edit</button><button class="btn sm ghost" data-askshare="${l.id}">Share</button>${S.kids.length>1?`<button class="btn sm ghost" data-askcopy="${l.id}">Copy to…</button>`:''}<button class="btn sm ghost" data-askdel="${l.id}">Delete</button>`}</span></li>`).join('')||'<li class="note">No lists yet.</li>'}</ul>
       ${shareText?`<div style="margin-top:12px"><label class="f" for="shareTxt">Paste this at the end of word-lists.txt</label><textarea id="shareTxt" readonly style="min-height:120px">${esc(shareText)}</textarea><div class="row" style="justify-content:flex-start"><button class="btn sm ghost" id="copyShare">Copy text</button>${ghRepo()?`<a class="btn sm ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://github.com/${esc(ghRepo())}/edit/main/word-lists.txt" target="_blank" rel="noopener">Open word-lists.txt on GitHub</a>`:''}<button class="btn sm ghost" id="closeShare">Done</button></div></div>`:''}
       <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="newList">Add a word list</button></div>
-      <p class="note">${SHARED.length?'<b>'+SHARED.length+' shared '+(SHARED.length>1?'lists':'list')+'</b> loaded from word-lists.txt on GitHub, available to every student on every device. ':''}${GRADES.length?'Grade-level spelling lists (Kindergarten through Grade 5) come from grade-words.txt; each student starts on their grade’s list. ':''}Five Dolch sight word lists (Pre-K through Grade 3) are always available, with a sentence for every word.</p>`}
+      <p class="note">${SHARED.some(l=>!l.parent)?'<b>'+SHARED.filter(l=>!l.parent).length+' shared '+(SHARED.filter(l=>!l.parent).length>1?'lists':'list')+'</b> loaded from word-lists.txt on GitHub, available to every student on every device. ':''}${GRADES.length?'Grade-level spelling lists (Kindergarten through Grade 5) come from grade-words.txt; each student starts on their grade’s list. ':''}Five Dolch sight word lists (Pre-K through Grade 3) are always available, with a sentence for every word.</p>`}
     </div>
     <div class="panel"><h3>Kids</h3><ul class="lists">${S.kids.map(c=>`<li><span style="flex:1 1 140px"><input type="text" data-kname="${c.id}" value="${esc(c.name)}" aria-label="Name"></span><select data-kgrade="${c.id}" aria-label="Grade" style="width:auto">${['Pre-K','Kindergarten','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5'].map(g=>opt(g,c.grade,g)).join('')}</select>${S.kids.length>1?(confirmDel===c.id?`<span class="confirm">Remove ${esc(c.name)} and their progress?<button class="btn sm warn" data-delkid="${c.id}">Remove</button><button class="btn sm ghost" data-nodel>Keep</button></span>`:`<button class="btn sm ghost" data-askdel="${c.id}">Remove</button>`):''}</li>`).join('')}</ul>
      <div class="row" style="justify-content:flex-start;margin-top:12px"><input type="text" id="newKid" placeholder="New student’s name" style="flex:1 1 180px"><button class="btn sm" id="addKid">Add student</button></div></div>
@@ -766,14 +773,36 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newKid'){e.preventDefault();$('#addKid').click()}});
 
 function parseShared(txt){
-  const out=[];let cur=null;
+  /* "# Name" starts a list. "## Week of ..." inside it starts a week section:
+     the list keeps all its words, and also offers "Name · This week" (the last section)
+     plus each earlier section on its own. Words before the first section are "Starting words". */
+  const out=[];let cur=null,sec=null;
+  const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  const open=name=>{cur={id:'s-'+slug(name),name,words:[],lead:[],secs:[]};sec=null;out.push(cur)};
   txt.split('\n').forEach(raw=>{
     const l=raw.trim();if(!l||l.startsWith('//'))return;
-    if(l.startsWith('#')){const name=l.replace(/^#+/,'').trim();cur={id:'s-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,words:[],builtin:true,shared:true};out.push(cur);return}
-    if(!cur){cur={id:'s-shared',name:'Shared list',words:[],builtin:true,shared:true};out.push(cur)}
-    cur.words.push(...parseList(l));
+    if(l.startsWith('##')){if(!cur)open('Shared list');sec={name:l.replace(/^#+/,'').trim()||'Week',words:[]};cur.secs.push(sec);return}
+    if(l.startsWith('#')){open(l.replace(/^#+/,'').trim());return}
+    if(!cur)open('Shared list');
+    const ws=parseList(l);cur.words.push(...ws);(sec?sec.words:cur.lead).push(...ws);
   });
-  return out.filter(x=>x.words.length).map(x=>({...x,level:x.words.length+' words · shared'}));
+  const dedupe=ws=>{const seen=new Set();return ws.filter(x=>{const k=norm(x.w);if(!k||seen.has(k))return false;seen.add(k);return true})};
+  const res=[];
+  out.forEach(l=>{
+    const words=dedupe(l.words);if(!words.length)return;
+    const base={builtin:true,shared:true};
+    res.push({...base,id:l.id,name:l.name,words,level:words.length+' words · shared'});
+    const secs=l.secs.map(x=>({...x,words:dedupe(x.words)})).filter(x=>x.words.length);
+    if(!secs.length)return;
+    const newest=secs[secs.length-1];
+    res.push({...base,id:l.id+'--newest',name:l.name+' · This week',words:newest.words,level:newest.name+' · '+newest.words.length+' words',parent:l.id});
+    const older=secs.slice(0,-1).reverse(),lead=dedupe(l.lead);
+    if(lead.length)older.push({name:'Starting words',words:lead});
+    const used=new Set();
+    older.forEach(x=>{let id=l.id+'--'+slug(x.name);while(used.has(id))id+='-';used.add(id);
+      res.push({...base,id,name:l.name+' · '+x.name,words:x.words,level:x.words.length+' words',parent:l.id,older:true})});
+  });
+  return res;
 }
 fetch('grade-words.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{if(!t)return;GRADES=parseShared(t).map(l=>({...l,id:'g'+l.id.slice(1),shared:false,grade:true,level:l.words.length+' words · grade level'}));if((tab==='practice'&&!sess)||(tab==='grown'&&!editing))render()}).catch(()=>{});
 fetch('word-lists.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{if(!t)return;SHARED=parseShared(t);if((tab==='practice'&&!sess)||(tab==='grown'&&!editing))render()}).catch(()=>{});

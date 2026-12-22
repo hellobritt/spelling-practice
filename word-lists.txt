@@ -4,6 +4,8 @@
 // How to write it:
 //   # List name        starts a new list
 //   word - sentence    one word per line; the sentence after the dash is read aloud (optional)
+//   ## Week of Jan 5   starts a new week inside a list; the app offers "List · This week" (the last week)
+//                      and each earlier week on its own, alongside the whole list
 //   // anything        is a note and is ignored
 // This file is public, so put only spelling words here, never names or scores.
 

@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change index.html so tablets pick up the new copy.
-const VERSION = 'spelling-v8';
+const VERSION = 'spelling-v9';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
